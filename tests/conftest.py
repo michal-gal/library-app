@@ -6,6 +6,10 @@ from sqlalchemy.orm import Session
 from library.database import Base
 from library.models import Book, Loan, Reader
 from library.repositories.book_repository import BookRepository
+from library.repositories.reader_repository import ReaderRepository
+from library.repositories.loan_repository import LoanRepository
+
+from datetime import date, timedelta
 
 
 @pytest.fixture
@@ -19,9 +23,27 @@ def session():
     Base.metadata.drop_all(engine)
 
 @pytest.fixture
-def repo(session: Session):
+def book_repo(session: Session):
     return BookRepository(session)
+
+@pytest.fixture
+def reader_repo(session: Session):
+    return ReaderRepository(session)
+
+@pytest.fixture
+def loan_repo(session: Session):
+    return LoanRepository(session)
+
 
 @pytest.fixture
 def book():
     return Book(title="A", author="X", isbn="123")
+
+@pytest.fixture
+def reader():
+    return Reader(first_name="A", last_name="A", email="a@a.a")
+
+
+@pytest.fixture
+def loan(reader: Reader, book: Book):
+    return Loan(book=book, reader=reader, due_date=date.today() + timedelta(days=14))
