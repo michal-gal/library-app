@@ -32,3 +32,6 @@ class ReaderAlreadyExistsError(LibraryError):
 
 class BookAlreadyExistsError(LibraryError):
     pass
+
+class IncorrectPasswordError(LibraryError):
+    pass
