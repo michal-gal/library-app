@@ -8,6 +8,7 @@ from library.models import Book, Loan, Reader
 from library.repositories.book_repository import BookRepository
 from library.repositories.reader_repository import ReaderRepository
 from library.repositories.loan_repository import LoanRepository
+from library.services.loan_service import LoanService
 
 from datetime import date, timedelta
 
@@ -47,3 +48,7 @@ def reader():
 @pytest.fixture
 def loan(reader: Reader, book: Book):
     return Loan(book=book, reader=reader, due_date=date.today() + timedelta(days=14))
+
+@pytest.fixture
+def loan_service(session: Session, book_repo: BookRepository, reader_repo: ReaderRepository, loan_repo: LoanRepository):
+    return LoanService(session, book_repo, reader_repo, loan_repo)
