@@ -20,7 +20,7 @@ def session():
     with Session(engine) as session:
         yield session
 
-    Base.metadata.drop_all(engine)
+    #Base.metadata.drop_all(engine)
 
 @pytest.fixture
 def book_repo(session: Session):
