@@ -18,4 +18,4 @@ class Book(Base):
     isbn: Mapped[str] = mapped_column(String(20), unique=True)
     is_available: Mapped[bool] = mapped_column(default=True)
 
-    loans: Mapped[list["Loan"]] = relationship(back_populates="book")
+    loans: Mapped[list[Loan]] = relationship(back_populates="book")

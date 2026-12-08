@@ -17,4 +17,4 @@ class Reader(Base):
     last_name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(200), unique=True)
 
-    loans: Mapped[list["Loan"]] = relationship(back_populates="reader")
+    loans: Mapped[list[Loan]] = relationship(back_populates="reader")

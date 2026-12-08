@@ -1,12 +1,11 @@
-from datetime import date, timedelta
-import pytest
+from datetime import date
 
+import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from library.models import Book, Loan, Reader
-
 
 
 def test_can_save_and_load_loan(session: Session, loan: Loan):
@@ -17,6 +16,7 @@ def test_can_save_and_load_loan(session: Session, loan: Loan):
     assert saved.book.title == "A"
     assert saved.reader.loans == [saved]
 
+
 def test_isbn_must_be_unique(session: Session, book: Book, reader: Reader, loan: Loan):
     session.add(book)
     session.flush()
@@ -26,11 +26,13 @@ def test_isbn_must_be_unique(session: Session, book: Book, reader: Reader, loan:
     with pytest.raises(IntegrityError):
         session.flush()
 
+
 def test_new_book_is_available_by_default(session: Session, book: Book):
     session.add(book)
     session.flush()
 
     assert book.is_available is True
+
 
 def test_reader_email_must_be_unique(session: Session, reader: Reader):
     session.add(reader)
@@ -40,16 +42,19 @@ def test_reader_email_must_be_unique(session: Session, reader: Reader):
     with pytest.raises(IntegrityError):
         session.flush()
 
+
 def test_new_loan_is_not_returned(session: Session, loan: Loan):
     session.add(loan)
 
     session.flush()
     assert loan.returned_on is None
 
+
 def test_new_loan_date_is_today(session: Session, loan: Loan):
     session.add(loan)
     session.flush()
     assert loan.loaned_on == date.today()
+
 
 def test_new_loan_without_due_date_raises(session: Session, book: Book, reader: Reader):
     loan = Loan(due_date=None)

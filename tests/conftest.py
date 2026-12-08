@@ -1,4 +1,5 @@
-    
+from datetime import date, timedelta
+
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
@@ -6,11 +7,11 @@ from sqlalchemy.orm import Session
 from library.database import Base
 from library.models import Book, Loan, Reader
 from library.repositories.book_repository import BookRepository
-from library.repositories.reader_repository import ReaderRepository
 from library.repositories.loan_repository import LoanRepository
+from library.repositories.reader_repository import ReaderRepository
+from library.services.book_service import BookService
 from library.services.loan_service import LoanService
-
-from datetime import date, timedelta
+from library.services.reader_service import ReaderService
 
 
 @pytest.fixture
@@ -21,15 +22,18 @@ def session():
     with Session(engine) as session:
         yield session
 
-    #Base.metadata.drop_all(engine)
+    # Base.metadata.drop_all(engine)
+
 
 @pytest.fixture
 def book_repo(session: Session):
     return BookRepository(session)
 
+
 @pytest.fixture
 def reader_repo(session: Session):
     return ReaderRepository(session)
+
 
 @pytest.fixture
 def loan_repo(session: Session):
@@ -40,6 +44,7 @@ def loan_repo(session: Session):
 def book():
     return Book(title="A", author="X", isbn="123")
 
+
 @pytest.fixture
 def reader():
     return Reader(first_name="A", last_name="A", email="a@a.a")
@@ -49,6 +54,22 @@ def reader():
 def loan(reader: Reader, book: Book):
     return Loan(book=book, reader=reader, due_date=date.today() + timedelta(days=14))
 
+
 @pytest.fixture
-def loan_service(session: Session, book_repo: BookRepository, reader_repo: ReaderRepository, loan_repo: LoanRepository):
+def loan_service(
+    session: Session,
+    book_repo: BookRepository,
+    reader_repo: ReaderRepository,
+    loan_repo: LoanRepository,
+):
     return LoanService(session, book_repo, reader_repo, loan_repo)
+
+
+@pytest.fixture
+def reader_service(session: Session, reader_repo: ReaderRepository):
+    return ReaderService(session, reader_repo)
+
+
+@pytest.fixture
+def book_service(session: Session, book_repo: BookRepository):
+    return BookService(session, book_repo)

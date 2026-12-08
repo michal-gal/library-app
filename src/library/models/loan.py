@@ -22,5 +22,5 @@ class Loan(Base):
     due_date: Mapped[date]
     returned_on: Mapped[date | None] = mapped_column(default=None)
 
-    reader: Mapped["Reader"] = relationship(back_populates="loans")
-    book: Mapped["Book"] = relationship(back_populates="loans")
+    reader: Mapped[Reader] = relationship(back_populates="loans")
+    book: Mapped[Book] = relationship(back_populates="loans")
