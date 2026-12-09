@@ -12,6 +12,9 @@ from library.repositories.reader_repository import ReaderRepository
 from library.services.book_service import BookService
 from library.services.loan_service import LoanService
 from library.services.reader_service import ReaderService
+from library.services.auth_service import AuthService
+from library.security import hash_password
+
 
 
 @pytest.fixture
@@ -47,7 +50,7 @@ def book():
 
 @pytest.fixture
 def reader():
-    return Reader(first_name="A", last_name="A", email="a@a.a")
+    return Reader(first_name="A", last_name="A", email="a@a.a", password_hash="x")
 
 
 @pytest.fixture
@@ -73,3 +76,17 @@ def reader_service(session: Session, reader_repo: ReaderRepository):
 @pytest.fixture
 def book_service(session: Session, book_repo: BookRepository):
     return BookService(session, book_repo)
+
+@pytest.fixture
+def auth_service(reader_repo: ReaderRepository):
+    return AuthService(reader_repo, secret_key="test-secret-key-at-least-32-characters-long")
+
+@pytest.fixture
+def password() -> str:
+    return "secret"
+
+@pytest.fixture
+def saved_reader(reader_repo: ReaderRepository, password:str):
+    return reader_repo.add(
+        Reader(first_name="A", last_name="B", email="a@a.a", password_hash=hash_password(password))
+    )

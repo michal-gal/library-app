@@ -23,7 +23,7 @@ def test_get_by_id_returns_none(reader_repo: ReaderRepository):
 
 def test_list_all(reader_repo: ReaderRepository, reader: Reader):
     reader_repo.add(reader)
-    reader_repo.add(Reader(first_name="A", last_name="A", email="b@a.a"))
+    reader_repo.add(Reader(first_name="A", last_name="A", email="b@a.a", password_hash="x"))
     readers = reader_repo.list_all()
     assert len(readers) == 2
     assert reader in readers

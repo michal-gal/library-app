@@ -52,7 +52,7 @@ def test_list_by_reader(
     loan_repo.add(
         Loan(
             book=book,
-            reader=Reader(first_name="A", last_name="A", email="b@a.a"),
+            reader=Reader(first_name="A", last_name="A", email="b@a.a", password_hash="x"),
             due_date=date.today(),
         )
     )
