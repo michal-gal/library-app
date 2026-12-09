@@ -2,10 +2,10 @@ import pytest
 
 from library.exceptions import ReaderAlreadyExistsError
 from library.models.reader import Reader
-from library.repositories.reader_repository import ReaderRepository
-from library.services.reader_service import ReaderService
-from library.security import verify_password
 from library.models.role import Role
+from library.repositories.reader_repository import ReaderRepository
+from library.security import verify_password
+from library.services.reader_service import ReaderService
 
 
 def test_register_reader_creates_reader(

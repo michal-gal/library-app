@@ -1,0 +1,37 @@
+from collections.abc import Callable
+from typing import Annotated
+
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session
+
+from library.config import get_secret_key
+from library.database import get_session
+from library.models import Reader, Role
+from library.repositories.reader_repository import ReaderRepository
+from library.services.auth_service import AuthService
+
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
+
+SessionDep = Annotated[Session, Depends(get_session)]
+
+def get_auth_service(session: SessionDep) -> AuthService:
+    return AuthService(ReaderRepository(session), get_secret_key())
+
+
+AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+
+
+def get_current_reader(token: Annotated[str, Depends(oauth2_scheme)], auth_service: AuthServiceDep) -> Reader:
+    return auth_service.get_reader_from_token(token)
+
+CurrentReader = Annotated[Reader, Depends(get_current_reader)]
+
+def require_role(*roles: Role) -> Callable[..., Reader]:
+    def checker(reader: CurrentReader) -> Reader:
+        if reader.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions"
+            )
+        return reader
+    return checker

@@ -2,11 +2,10 @@ from datetime import timedelta
 
 import pytest
 
+from library.exceptions import AuthenticationError
 from library.models.reader import Reader
 from library.repositories.reader_repository import ReaderRepository
 from library.services.auth_service import AuthService
-from library.exceptions import AuthenticationError
-
 
 
 def test_auth_correct_login_returns_reader(auth_service: AuthService, saved_reader: Reader, password: str):

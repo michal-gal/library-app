@@ -2,12 +2,9 @@ from sqlalchemy.orm import Session
 
 from library.exceptions import ReaderAlreadyExistsError
 from library.models import Reader
+from library.models.role import Role
 from library.repositories.reader_repository import ReaderRepository
-
-from library.models.role import Role
 from library.security import hash_password
-from library.models.role import Role
-
 
 
 class ReaderService:

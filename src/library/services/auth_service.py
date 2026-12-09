@@ -1,9 +1,8 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 
 from library.exceptions import AuthenticationError
-from library.models import Reader
 from library.repositories.reader_repository import ReaderRepository
 from library.security import verify_password
 
@@ -28,7 +27,7 @@ class AuthService:
 
         payload = {
             "sub": str(reader.id),
-            "exp": datetime.now(timezone.utc) + self._token_lifetime,
+            "exp": datetime.now(UTC) + self._token_lifetime,
         }
 
         return jwt.encode(payload, self._secret_key, algorithm=ALGORITHM)

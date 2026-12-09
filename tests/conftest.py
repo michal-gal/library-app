@@ -9,12 +9,11 @@ from library.models import Book, Loan, Reader
 from library.repositories.book_repository import BookRepository
 from library.repositories.loan_repository import LoanRepository
 from library.repositories.reader_repository import ReaderRepository
+from library.security import hash_password
+from library.services.auth_service import AuthService
 from library.services.book_service import BookService
 from library.services.loan_service import LoanService
 from library.services.reader_service import ReaderService
-from library.services.auth_service import AuthService
-from library.security import hash_password
-
 
 
 @pytest.fixture

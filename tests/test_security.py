@@ -1,5 +1,6 @@
 from library.security import hash_password, verify_password
 
+
 def test_security_hash_is_different_than_password():
     assert hash_password("password") != "password"
 
