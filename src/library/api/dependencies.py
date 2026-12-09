@@ -8,8 +8,10 @@ from sqlalchemy.orm import Session
 from library.config import get_secret_key
 from library.database import get_session
 from library.models import Reader, Role
+from library.repositories.book_repository import BookRepository
 from library.repositories.reader_repository import ReaderRepository
 from library.services.auth_service import AuthService
+from library.services.book_service import BookService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
@@ -35,3 +37,8 @@ def require_role(*roles: Role) -> Callable[..., Reader]:
             )
         return reader
     return checker
+
+def get_book_service(session: SessionDep) -> BookService:
+    return BookService(session, BookRepository(session))
+
+BookServiceDep = Annotated[BookService, Depends(get_book_service)]

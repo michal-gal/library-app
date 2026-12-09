@@ -7,11 +7,22 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 import library.models  # noqa: F401  (rejestruje encje w Base)
 from library.api.dependencies import AuthServiceDep, CurrentReader
+from library.api.routers import books
 from library.api.schemas import ReaderOut, TokenOut
 from library.config import get_secret_key
 from library.database import Base, engine
-from library.exceptions import AuthenticationError
+from library.exceptions import (
+    AuthenticationError,
+    BookAlreadyExistsError,
+    BookNotFoundError,
+    LibraryError,
+)
 from library.models import Reader
+
+STATUS_BY_ERROR: dict[type[LibraryError], int] = {
+    BookNotFoundError: 404,
+    BookAlreadyExistsError: 409,
+}
 
 
 @asynccontextmanager
@@ -21,6 +32,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="Library", lifespan=lifespan)
+app.include_router(books.router)
 
 @app.exception_handler(AuthenticationError)
 async def authentication_error_handler(request: Request, exc: AuthenticationError):
@@ -28,6 +40,12 @@ async def authentication_error_handler(request: Request, exc: AuthenticationErro
         status_code=401,
         content={"detail": str(exc)},
         headers={"WWW-Authenticate": "Bearer"},
+    )
+
+@app.exception_handler(LibraryError)
+async def library_error_handler(request: Request, exc: LibraryError):
+    return JSONResponse(
+        status_code=STATUS_BY_ERROR.get(type(exc), 400), content={"detail": str(exc)}
     )
 
 @app.post("/auth/login", response_model=TokenOut)
