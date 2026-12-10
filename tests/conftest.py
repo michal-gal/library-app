@@ -1,11 +1,14 @@
 from datetime import date, timedelta
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
-from library.database import Base
-from library.models import Book, Loan, Reader
+from library.api.app import app
+from library.database import Base, get_session
+from library.models import Book, Loan, Reader, Role
 from library.repositories.book_repository import BookRepository
 from library.repositories.loan_repository import LoanRepository
 from library.repositories.reader_repository import ReaderRepository
@@ -18,13 +21,42 @@ from library.services.reader_service import ReaderService
 
 @pytest.fixture
 def session():
-    engine = create_engine("sqlite:///:memory:")
+    engine = create_engine(
+    "sqlite:///:memory:",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
     Base.metadata.create_all(engine)
 
     with Session(engine) as session:
         yield session
 
-    # Base.metadata.drop_all(engine)
+@pytest.fixture
+def client(session: Session, monkeypatch: TestClient):
+    monkeypatch.setenv("LIBRARY_SECRET_KEY", "test-secret-key-at-least-32-characters-long")
+    app.dependency_overrides[get_session] = lambda: session
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+def login_headers(client: TestClient, email: str, password: str) -> dict[str, str]:
+    response = client.post("/auth/login", data={"username": email, "password": password})
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+@pytest.fixture
+def librarian_headers(client: TestClient, reader_service: ReaderService):
+    reader_service.register_reader("L", "L", "lib@a.a", "librarian_password", role=Role.LIBRARIAN)
+    return login_headers(client,"lib@a.a", "librarian_password")
+
+@pytest.fixture
+def admin_headers(client: TestClient, reader_service: ReaderService):
+    reader_service.register_reader("A", "A", "adm@a.a", "admin_password", role=Role.ADMIN)
+    return login_headers(client,"adm@a.a", "admin_password")
+
+@pytest.fixture
+def reader_headers(client: TestClient, reader_service: ReaderService):
+    reader_service.register_reader("R", "R", "reader@a.a", "reader_password", role=Role.READER)
+    return login_headers(client,"reader@a.a", "reader_password")
 
 
 @pytest.fixture
@@ -89,3 +121,4 @@ def saved_reader(reader_repo: ReaderRepository, password:str):
     return reader_repo.add(
         Reader(first_name="A", last_name="B", email="a@a.a", password_hash=hash_password(password))
     )
+

@@ -5,7 +5,6 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 
-import library.models  # noqa: F401  (rejestruje encje w Base)
 from library.api.dependencies import AuthServiceDep, CurrentReader
 from library.api.routers import books
 from library.api.schemas import ReaderOut, TokenOut
