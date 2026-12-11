@@ -122,3 +122,43 @@ def saved_reader(reader_repo: ReaderRepository, password:str):
         Reader(first_name="A", last_name="B", email="a@a.a", password_hash=hash_password(password))
     )
 
+@pytest.fixture
+def create_book():
+    def _create_book(
+        client: TestClient,
+        headers: dict[str, str],
+        title: str = "A",
+        isbn: str = "123",
+    ):
+        return client.post(
+            "/books",
+            json={"title": title, "author": "X", "isbn": isbn},
+            headers=headers,
+        )
+
+    return _create_book
+
+@pytest.fixture
+def create_reader(client: TestClient, admin_headers: dict[str, str]):
+    def _create_reader(
+        test_client: TestClient | None = None,
+        headers: dict[str, str] | None = None,
+        first_name: str = "A",
+        last_name: str = "B",
+        email: str = "a@a.a",
+        password: str = "password123",
+        role: Role = Role.READER,
+    ):
+        return (test_client or client).post(
+            "/readers",
+            json={
+                "first_name": first_name,
+                "last_name": last_name,
+                "email": email,
+                "password": password,
+                "role": role,
+            },
+            headers=headers or admin_headers,
+        )
+
+    return _create_reader

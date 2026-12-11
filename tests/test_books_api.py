@@ -1,14 +1,7 @@
 from fastapi.testclient import TestClient
 
 
-def create_book(client, headers, title="A", isbn="123"):
-    return client.post(
-        "/books",
-        json={"title": title, "author": "X", "isbn": isbn},
-        headers=headers,
-    )
-
-def test_books_api_librarian_creates_book(client: TestClient, librarian_headers: dict[str,str]):
+def test_books_api_librarian_creates_book(client: TestClient, librarian_headers: dict[str,str], create_book):
     response = create_book(client, librarian_headers)
     assert response.status_code == 201
     body = response.json()
@@ -72,7 +65,7 @@ def test_librarian_create_book_with_too_long_isbn_returns_422(client: TestClient
             )
     assert response.status_code == 422
 
-def test_reader_sees_book_list(client: TestClient, reader_headers: dict[str,str],librarian_headers: dict[str,str]):
+def test_reader_sees_book_list(client: TestClient, reader_headers: dict[str,str],librarian_headers: dict[str,str], create_book):
     create_book(client, librarian_headers)
     
     response = client.get(
@@ -94,7 +87,7 @@ def test_reader_sees_empty_list(client: TestClient, reader_headers: dict[str,str
     assert response.status_code == 200
     assert response.json() == []
 
-def test_reader_sees_book_with_id(client: TestClient, reader_headers: dict[str,str],librarian_headers: dict[str,str]):
+def test_reader_sees_book_with_id(client: TestClient, reader_headers: dict[str,str],librarian_headers: dict[str,str], create_book):
     create_book(client, librarian_headers)
     created = client.post(
             "/books",

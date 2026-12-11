@@ -9,9 +9,11 @@ from library.config import get_secret_key
 from library.database import get_session
 from library.models import Reader, Role
 from library.repositories.book_repository import BookRepository
+from library.repositories.loan_repository import LoanRepository
 from library.repositories.reader_repository import ReaderRepository
 from library.services.auth_service import AuthService
 from library.services.book_service import BookService
+from library.services.loan_service import LoanService
 from library.services.reader_service import ReaderService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
@@ -48,3 +50,13 @@ def get_reader_service(session: SessionDep) -> ReaderService:
     return ReaderService(session, ReaderRepository(session))
 
 ReaderServiceDep = Annotated[ReaderService, Depends(get_reader_service)]
+
+def get_loan_service(session: SessionDep) -> LoanService:
+    return LoanService(
+        session,
+        BookRepository(session),
+        ReaderRepository(session),
+        LoanRepository(session),
+    )
+
+LoanServiceDep = Annotated[LoanService, Depends(get_loan_service)]

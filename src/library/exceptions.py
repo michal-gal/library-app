@@ -41,3 +41,6 @@ class AuthenticationError(LibraryError):
 
 class ReaderHasLoansError(LibraryError):
     pass
+
+class LoanAccessDeniedError(LibraryError):
+    pass

@@ -6,15 +6,20 @@ from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 
 from library.api.dependencies import AuthServiceDep, CurrentReader
-from library.api.routers import books, readers
+from library.api.routers import books, loans, readers
 from library.api.schemas import ReaderOut, TokenOut
 from library.config import get_secret_key
 from library.database import Base, engine
 from library.exceptions import (
     AuthenticationError,
     BookAlreadyExistsError,
+    BookNotAvailableError,
     BookNotFoundError,
     LibraryError,
+    LoanAccessDeniedError,
+    LoanAlreadyReturnedError,
+    LoanLimitExceededError,
+    LoanNotFoundError,
     ReaderAlreadyExistsError,
     ReaderHasLoansError,
     ReaderNotFoundError,
@@ -27,7 +32,12 @@ STATUS_BY_ERROR: dict[type[LibraryError], int] = {
     ReaderNotFoundError: 404,
     ReaderAlreadyExistsError: 409,
     ReaderHasLoansError: 409,
-    ReaderHasLoansError(LibraryError): 409,
+    LoanNotFoundError: 404,
+    LoanAccessDeniedError: 403, 
+    LoanAlreadyReturnedError: 409, 
+    BookNotAvailableError: 409, 
+    LoanLimitExceededError: 409
+
 }
 
 
@@ -40,6 +50,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Library", lifespan=lifespan)
 app.include_router(books.router)
 app.include_router(readers.router)
+app.include_router(loans.router)
 
 
 @app.exception_handler(AuthenticationError)

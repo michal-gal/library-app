@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from library.exceptions import (
     BookNotAvailableError,
     BookNotFoundError,
+    LoanAccessDeniedError,
     LoanAlreadyReturnedError,
     LoanLimitExceededError,
     LoanNotFoundError,
@@ -66,7 +67,7 @@ class LoanService:
         self._session.commit()
         return loan
 
-    def return_book(self, loan_id) -> Loan:
+    def return_book(self, loan_id: int, reader_id: int | None = None) -> Loan:
 
         loan = self._loan_repo.get_by_id(loan_id)
 
@@ -76,7 +77,19 @@ class LoanService:
         if loan.returned_on is not None:
             raise LoanAlreadyReturnedError(loan_id)
 
+        if reader_id is not None and loan.reader_id != reader_id:
+            raise LoanAccessDeniedError(loan_id)
+
         loan.returned_on = date.today()
         loan.book.is_available = True
         self._session.commit()
         return loan
+
+    def loans_by_reader_id(self, reader_id:int ) -> list[Loan]:
+        return self._loan_repo.list_by_reader(reader_id)
+
+    def all_loans(self) -> list[Loan]:
+        return self._loan_repo.list_all()
+
+
+
