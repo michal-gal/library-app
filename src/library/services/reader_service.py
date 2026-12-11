@@ -12,6 +12,8 @@ from library.security import hash_password
 
 
 class ReaderService:
+    """Business rules for registering and managing readers."""
+
     def __init__(self, session: Session, reader_repo: ReaderRepository) -> None:
         self._session = session
         self._reader_repo = reader_repo

@@ -5,6 +5,8 @@ from library.models.loan import Loan
 
 
 class LoanRepository:
+    """Data-access operations for the Loan model."""
+
     def __init__(self, session: Session) -> None:
         self._session = session
 

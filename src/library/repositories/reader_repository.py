@@ -5,6 +5,8 @@ from library.models.reader import Reader
 
 
 class ReaderRepository:
+    """Data-access operations for the Reader model."""
+
     def __init__(self, session: Session) -> None:
         self._session = session
 

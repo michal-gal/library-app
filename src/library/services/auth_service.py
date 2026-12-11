@@ -10,6 +10,7 @@ ALGORITHM = "HS256"
 DEFAULT_TOKEN_LIFETIME = timedelta(minutes=30)
 
 class AuthService:
+    """Authenticate readers and create or validate JWT bearer tokens."""
 
     def __init__(self, reader_repo: ReaderRepository, 
                  secret_key: str, 

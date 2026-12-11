@@ -24,6 +24,66 @@ export LIBRARY_SECRET_KEY="$(uv run python -c 'import secrets; print(secrets.tok
 The database defaults to SQLite at `library.db` in the current directory. To use
 a different SQLAlchemy database URL, set `LIBRARY_DATABASE_URL`.
 
+## Project structure
+
+- `src/library/api` - FastAPI routes, schemas, dependency injection, and exception handling.
+- `src/library/models` - SQLAlchemy database models and reader roles.
+- `src/library/repositories` - Database queries and persistence operations.
+- `src/library/services` - Business rules and application workflows.
+- `src/library/security.py` - Password hashing and verification.
+- `src/library/database.py` - Database engine and sessions.
+- `src/library/config.py` - Environment-based configuration.
+- `src/library/create_admin.py` - Command for creating an administrator or staff account.
+
+The request flow is: **route -> service -> repository -> database model**.
+Repositories should only access stored data, while services enforce business rules
+and routes handle HTTP authorization and request/response formats.
+
+## API documentation
+
+The running API exposes:
+
+- Swagger UI: <http://127.0.0.1:8000/docs>
+- ReDoc: <http://127.0.0.1:8000/redoc>
+- OpenAPI JSON: <http://127.0.0.1:8000/openapi.json>
+
+Swagger UI is the simplest manual test interface. Open `/docs`, run
+`POST /auth/login`, and enter the returned bearer token using the `Authorize`
+button.
+
+### Main endpoints
+
+| Method | Endpoint | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/auth/login` | Anonymous | Obtain a bearer token |
+| `GET` | `/me` | Authenticated | Return the current reader |
+| `POST` | `/books` | Librarian | Create a book |
+| `GET` | `/books` | Authenticated | List books |
+| `GET` | `/books/{book_id}` | Authenticated | Get a book |
+| `POST` | `/readers` | Admin | Create a reader |
+| `GET` | `/readers` | Admin | List readers |
+| `GET` | `/readers/{reader_id}` | Admin | Get a reader |
+| `DELETE` | `/readers/{reader_id}` | Admin | Delete a reader |
+| `POST` | `/loans` | Reader | Borrow a book |
+| `POST` | `/loans/{loan_id}/return` | Reader | Return a loan |
+| `GET` | `/loans/me` | Reader | List own loans |
+| `GET` | `/loans` | Librarian or admin | List all loans |
+
+Example login request:
+
+```bash
+curl -X POST http://127.0.0.1:8000/auth/login \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "username=reader@example.com&password=password123"
+```
+
+Example authenticated request:
+
+```bash
+curl http://127.0.0.1:8000/books \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
 ## Create an administrator
 
 ```bash
@@ -46,3 +106,21 @@ is at <http://127.0.0.1:8000/docs>.
 ```bash
 uv run pytest
 ```
+
+## TODO
+
+- [ ] Add Alembic database migrations.
+  - Configure Alembic and its database URL.
+  - Replace automatic `Base.metadata.create_all()` startup behavior with migration commands.
+  - Add an initial migration for the current schema.
+  - Document upgrade, rollback, and migration-generation commands.
+- [ ] Add a simple web interface.
+  - Add Jinja2 templates or a small frontend.
+  - Add login, book list, loan, return, and profile pages.
+  - Reuse the existing FastAPI services and role-based authorization.
+- [ ] Support multiple copies of the same book.
+  - Separate the book title/metadata model from an individual copy model.
+  - Give each copy its own availability status.
+  - Update `Loan` to reference a specific copy.
+  - Adjust repository and service logic to find only available copies.
+  - Update API schemas and tests for borrowing and returning copies.

@@ -1,46 +1,50 @@
 class LibraryError(Exception):
-    """base Exception for services"""
+    """Base exception for domain and application service errors."""
 
 
 class BookNotFoundError(LibraryError):
-    pass
+    """Raised when a requested book does not exist."""
 
 
 class ReaderNotFoundError(LibraryError):
-    pass
+    """Raised when a requested reader does not exist."""
 
 
 class BookNotAvailableError(LibraryError):
-    pass
+    """Raised when a book is already borrowed."""
 
 
 class LoanLimitExceededError(LibraryError):
-    pass
+    """Raised when a reader has reached the active-loan limit."""
 
 
 class LoanNotFoundError(LibraryError):
-    pass
+    """Raised when a requested loan does not exist."""
 
 
 class LoanAlreadyReturnedError(LibraryError):
-    pass
+    """Raised when a loan has already been returned."""
 
 
 class ReaderAlreadyExistsError(LibraryError):
-    pass
+    """Raised when a reader with the same email already exists."""
 
 
 class BookAlreadyExistsError(LibraryError):
-    pass
+    """Raised when a book with the same ISBN already exists."""
+
 
 class IncorrectPasswordError(LibraryError):
-    pass
+    """Raised when supplied credentials contain an incorrect password."""
+
 
 class AuthenticationError(LibraryError):
-    pass
+    """Raised when login or bearer-token authentication fails."""
+
 
 class ReaderHasLoansError(LibraryError):
-    pass
+    """Raised when deleting a reader who still has loan history."""
+
 
 class LoanAccessDeniedError(LibraryError):
-    pass
+    """Raised when a reader tries to access or return another reader's loan."""

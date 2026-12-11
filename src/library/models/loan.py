@@ -13,6 +13,8 @@ if TYPE_CHECKING:
 
 
 class Loan(Base):
+    """The relationship between a reader and a borrowed book."""
+
     __tablename__ = "loans"
 
     id: Mapped[int] = mapped_column(primary_key=True)

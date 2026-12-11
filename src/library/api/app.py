@@ -43,11 +43,20 @@ STATUS_BY_ERROR: dict[type[LibraryError], int] = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    get_secret_key() # zatrzymaj start, jeśli klucza brakuje
+    get_secret_key()  # Stop startup when the secret key is missing.
     Base.metadata.create_all(engine)
     yield
 
-app = FastAPI(title="Library", lifespan=lifespan)
+app = FastAPI(
+    title="Library API",
+    description=(
+        "API for managing books, readers, and loans. "
+        "Operations require a bearer token and are restricted by "
+        "administrator, librarian, and reader roles."
+    ),
+    version="1.0.0",
+    lifespan=lifespan,
+)
 app.include_router(books.router)
 app.include_router(readers.router)
 app.include_router(loans.router)
@@ -72,9 +81,11 @@ def login(
     form: Annotated[OAuth2PasswordRequestForm, Depends()],
     auth_service: AuthServiceDep,
 ) -> TokenOut:
+    """Log in a reader and obtain a bearer token."""
     token = auth_service.login(form.username, form.password)
     return TokenOut(access_token=token)
 
 @app.get("/me", response_model=ReaderOut)
 def read_me(reader: CurrentReader) -> Reader:
+    """Return the currently authenticated reader."""
     return reader

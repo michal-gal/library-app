@@ -10,6 +10,8 @@ if TYPE_CHECKING:
 
 
 class Book(Base):
+    """A library book and its current availability status."""
+
     __tablename__ = "books"
 
     id: Mapped[int] = mapped_column(primary_key=True)

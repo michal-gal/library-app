@@ -5,6 +5,8 @@ from library.models.book import Book
 
 
 class BookRepository:
+    """Data-access operations for the Book model."""
+
     def __init__(self, session: Session) -> None:
         self._session = session
 

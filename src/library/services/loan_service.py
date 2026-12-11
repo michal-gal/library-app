@@ -21,6 +21,8 @@ DEFAULT_LOAN_DAYS = 14
 
 
 class LoanService:
+    """Business rules for borrowing books and managing loan returns."""
+
     def __init__(
         self,
         session: Session,

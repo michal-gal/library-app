@@ -6,6 +6,8 @@ from library.repositories.book_repository import BookRepository
 
 
 class BookService:
+    """Business rules for creating, listing, and retrieving books."""
+
     def __init__(self, session: Session, book_repo: BookRepository) -> None:
         self._session = session
         self._book_repo = book_repo

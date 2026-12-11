@@ -1,3 +1,5 @@
+"""SQLAlchemy engine, base model, and request database session."""
+
 import os
 from collections.abc import Iterator
 

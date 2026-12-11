@@ -1,3 +1,5 @@
+"""Command-line utility for creating an initial library account."""
+
 import getpass
 import sys
 

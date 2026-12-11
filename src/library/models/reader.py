@@ -11,6 +11,8 @@ if TYPE_CHECKING:
 
 
 class Reader(Base):
+    """A user account with login data and a library role."""
+
     __tablename__ = "readers"
 
     id: Mapped[int] = mapped_column(primary_key=True)
