@@ -39,6 +39,37 @@ The request flow is: **route -> service -> repository -> database model**.
 Repositories should only access stored data, while services enforce business rules
 and routes handle HTTP authorization and request/response formats.
 
+## Project patterns
+
+The project uses the following software design patterns:
+
+- **Repository** - `BookRepository`, `ReaderRepository`, and `LoanRepository`
+  isolate SQLAlchemy queries and persistence operations from business rules.
+- **Service / domain service** - `BookService`, `ReaderService`, `LoanService`,
+  and `AuthService` contain application workflows and business rules.
+- **Dependency Injection** - FastAPI's `Depends` mechanism supplies database
+  sessions, repositories, and services to routes.
+- **Router / controller** - route modules in `src/library/api/routers` validate
+  HTTP requests and delegate work to services.
+- **DTO / request and response model** - Pydantic classes in
+  `src/library/api/schemas.py` validate input and define response structures.
+- **Domain model** - SQLAlchemy classes `Book`, `Reader`, and `Loan` represent
+  domain data and database relationships.
+- **Factory-like service wiring** - functions such as `get_book_service`,
+  `get_reader_service`, and `get_loan_service` assemble service dependencies.
+- **Exception mapping** - service exceptions are translated to HTTP status codes
+  by the global handlers in `src/library/api/app.py`.
+- **Role-Based Access Control (RBAC)** - `require_role` limits operations to
+  `READER`, `LIBRARIAN`, or `ADMIN`.
+- **Facade-like API** - HTTP routers provide a simple public interface over
+  the application services and database.
+
+The main architecture is a **layered architecture**:
+`route -> service -> repository -> database model`. This keeps HTTP concerns,
+business rules, and database access in separate layers. It is not yet a full
+Domain-Driven Design or Clean Architecture implementation, but its structure is
+compatible with those approaches and can be expanded as the project grows.
+
 ## UML and architecture diagrams
 
 The diagrams for classes, components, API flows, loan states, entities, use cases,
