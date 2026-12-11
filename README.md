@@ -114,6 +114,24 @@ uv run pytest
 
 ## TODO
 
+- [ ] Add a health-check endpoint.
+  - Return application and database status.
+- [ ] Add continuous integration.
+  - Run tests and Ruff on every commit and pull request.
+- [ ] Add end-to-end workflow tests.
+  - Cover login, borrowing, returning, role checks, and reader management.
+- [ ] Improve error validation and handling.
+  - Keep responses consistent for 400, 401, 403, 404, 409, and 422 statuses.
+- [ ] Add application logging.
+  - Log startup, authentication, borrowing, returns, and unexpected errors.
+- [ ] Add security protection.
+  - Configure CORS and security headers for the web interface.
+  - Add rate limiting and brute-force protection to `/auth/login`.
+- [ ] Add environment-specific configuration.
+  - Separate test, development, and production settings and secrets.
+- [ ] Add SQLite backup and restore procedures.
+- [ ] Add detailed Swagger and ReDoc error responses.
+- [ ] Add load and performance tests.
 - [ ] Add Alembic database migrations.
   - Configure Alembic and its database URL.
   - Replace automatic `Base.metadata.create_all()` startup behavior with migration commands.
