@@ -12,6 +12,7 @@ from library.repositories.book_repository import BookRepository
 from library.repositories.reader_repository import ReaderRepository
 from library.services.auth_service import AuthService
 from library.services.book_service import BookService
+from library.services.reader_service import ReaderService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
@@ -42,3 +43,8 @@ def get_book_service(session: SessionDep) -> BookService:
     return BookService(session, BookRepository(session))
 
 BookServiceDep = Annotated[BookService, Depends(get_book_service)]
+
+def get_reader_service(session: SessionDep) -> ReaderService:
+    return ReaderService(session, ReaderRepository(session))
+
+ReaderServiceDep = Annotated[ReaderService, Depends(get_reader_service)]

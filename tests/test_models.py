@@ -38,7 +38,7 @@ def test_new_book_is_available_by_default(session: Session, book: Book):
 def test_reader_email_must_be_unique(session: Session, reader: Reader):
     session.add(reader)
     session.flush()
-    duplicate = Reader(first_name="A", last_name="A", email="a@a.a", password_hash="x")
+    duplicate = Reader(first_name="R", last_name="R", email="reader@a.a", password_hash="x")
     session.add(duplicate)
     with pytest.raises(IntegrityError):
         session.flush()

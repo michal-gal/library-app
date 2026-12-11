@@ -31,3 +31,4 @@ class ReaderRepository:
     def delete(self, reader: Reader) -> None:
         self._session.delete(reader)
         self._session.flush()
+        return reader

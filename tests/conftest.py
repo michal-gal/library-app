@@ -81,7 +81,7 @@ def book():
 
 @pytest.fixture
 def reader():
-    return Reader(first_name="A", last_name="A", email="a@a.a", password_hash="x")
+    return Reader(first_name="R", last_name="R", email="reader@a.a", password_hash="x")
 
 
 @pytest.fixture
@@ -114,7 +114,7 @@ def auth_service(reader_repo: ReaderRepository):
 
 @pytest.fixture
 def password() -> str:
-    return "secret"
+    return "secret123"
 
 @pytest.fixture
 def saved_reader(reader_repo: ReaderRepository, password:str):

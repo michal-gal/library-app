@@ -38,3 +38,6 @@ class IncorrectPasswordError(LibraryError):
 
 class AuthenticationError(LibraryError):
     pass
+
+class ReaderHasLoansError(LibraryError):
+    pass
