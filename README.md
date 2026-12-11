@@ -39,6 +39,11 @@ The request flow is: **route -> service -> repository -> database model**.
 Repositories should only access stored data, while services enforce business rules
 and routes handle HTTP authorization and request/response formats.
 
+## UML and architecture diagrams
+
+The diagrams for classes, components, API flows, loan states, entities, use cases,
+and the planned multiple-copy model are in [docs/uml.md](docs/uml.md).
+
 ## API documentation
 
 The running API exposes:
@@ -114,6 +119,22 @@ uv run pytest
   - Replace automatic `Base.metadata.create_all()` startup behavior with migration commands.
   - Add an initial migration for the current schema.
   - Document upgrade, rollback, and migration-generation commands.
+- [ ] Migrate the regular database setup to MariaDB.
+  - Back up the existing SQLite database and verify the migration data.
+  - Add a MariaDB driver, for example `pymysql`, and a configurable SQLAlchemy URL.
+  - Create a MariaDB database and dedicated application user with limited permissions.
+  - Review SQL types and enum constraints for compatibility with MariaDB.
+  - Export existing records and import them without losing IDs or relationships.
+  - Run repository and API tests against MariaDB, including transactions and foreign keys.
+  - Update Docker or environment configuration with `LIBRARY_DATABASE_URL`.
+- [ ] Add Docker support.
+  - Add a `Dockerfile` for the FastAPI application and a `.dockerignore` file.
+  - Add `docker-compose.yml` or `compose.yaml` for the API and MariaDB services.
+  - Configure persistent MariaDB storage with a named volume.
+  - Pass `LIBRARY_SECRET_KEY` and `LIBRARY_DATABASE_URL` as environment variables.
+  - Configure service health checks and wait for MariaDB readiness.
+  - Run database migrations automatically before the API starts.
+  - Document build, startup, logs, shutdown, backup, and reset commands.
 - [ ] Add a simple web interface.
   - Add Jinja2 templates or a small frontend.
   - Add login, book list, loan, return, and profile pages.
